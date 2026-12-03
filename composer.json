@@ -12,6 +12,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "laravel/boost": "^2.11",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
@@ -34,10 +35,11 @@
     "scripts": {
         "setup": [
             "composer install",
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
-            "@php artisan key:generate",
-            "@php artisan migrate --force",
-            "npm install --ignore-scripts",
+            "@php -r \"exit(is_file('.env') || copy('.env.example', '.env') ? 0 : 1);\"",
+            "@php -r \"exit(is_file('database/database.sqlite') || touch('database/database.sqlite') ? 0 : 1);\"",
+            "@php -r \"if (preg_match('/^APP_KEY=[ \\t]*\\r?$/m', file_get_contents('.env'))) { passthru(escapeshellarg(PHP_BINARY).' artisan key:generate --no-interaction', \\$status); exit(\\$status); }\"",
+            "@php artisan migrate --no-interaction",
+            "npm ci --ignore-scripts",
             "npm run build"
         ],
         "dev": [
